@@ -1,159 +1,144 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useCallback, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import React, { useMemo } from "react";
+import {
+  ImageBackground,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AppBar } from "../components/AppBar";
 import { ErrorBoundary } from "../components/ErrorBoundary";
-import { GridItem, GridView } from "../components/GridView";
-import { SearchBar } from "../components/SearchBar";
-import { ServiceCard } from "../components/ServiceCard";
-import { ServicesSection } from "../components/ServicesSection";
+import { ServiceListCard } from "../components/ServiceListCard";
+import { COLORS, SPACING, TYPOGRAPHY } from "../constants";
+import { HERO_IMAGE, SERVICES } from "../data/services";
 
 const HomeContent: React.FC = () => {
-  const [searchText, setSearchText] = useState<string>("");
-  const [isSearchActive, setIsSearchActive] = useState<boolean>(false);
-
-  const handleToggleSearch = useCallback(() => {
-    setIsSearchActive((prev) => {
-      if (prev) {
-        setSearchText(""); // Clear search when closing
-      }
-      return !prev;
-    });
-  }, []);
-
-  const handleCloseSearch = useCallback(() => {
-    setIsSearchActive(false);
-    setSearchText("");
-  }, []);
-
-  const handleMenuPress = useCallback(() => {
-    // TODO: Implement menu navigation
-    console.log("Menu pressed");
-  }, []);
-
-  const handleAvatarPress = useCallback(() => {
-    // TODO: Implement avatar/profile navigation
-    console.log("Avatar pressed");
-  }, []);
-
-  const handleViewMorePress = useCallback(() => {
-    // TODO: Implement view more navigation
-    console.log("View more pressed");
-  }, []);
-
-  const servicesData: GridItem[] = useMemo(
-    () => [
-      {
-        id: "1",
-        title: "Consultation",
-        icon: "medical",
-        accessibilityLabel: "Book a consultation",
-        accessibilityHint: "Opens consultation booking screen",
-        onPress: () => console.log("Consultation pressed"),
-      },
-      {
-        id: "2",
-        title: "Appointment",
-        icon: "calendar",
-        accessibilityLabel: "Book an appointment",
-        accessibilityHint: "Opens appointment booking screen",
-        onPress: () => console.log("Appointment pressed"),
-      },
-      {
-        id: "3",
-        title: "Reports",
-        icon: "document-text",
-        accessibilityLabel: "View reports",
-        accessibilityHint: "Opens reports screen",
-        onPress: () => console.log("Reports pressed"),
-      },
-      {
-        id: "4",
-        title: "History",
-        icon: "time",
-        accessibilityLabel: "View history",
-        accessibilityHint: "Opens appointment history screen",
-        onPress: () => console.log("History pressed"),
-      },
-    ],
-    []
-  );
-
-  const handleServicePress = useCallback((item: GridItem) => {
-    console.log("Service pressed:", item.title);
-    // TODO: Navigate to service detail screen
-  }, []);
-
-  const renderServiceCard = useCallback(
-    (item: GridItem) => (
-      <ServiceCard item={item} onPress={() => handleServicePress(item)} />
-    ),
-    [handleServicePress]
-  );
-
-  const renderSearchBar = useCallback(() => {
-    return (
-      <SearchBar
-        value={searchText}
-        onChangeText={setSearchText}
-        onClose={handleCloseSearch}
-      />
-    );
-  }, [searchText, handleCloseSearch]);
-
-  const renderRightIcons = useCallback(() => {
-    return (
-      <View style={styles.rightIcons}>
-        <TouchableOpacity
-          style={styles.iconButton}
-          onPress={handleToggleSearch}
-          accessibilityRole="button"
-          accessibilityLabel="Open search"
-          accessibilityHint="Opens the search bar to search for content"
-        >
-          <Ionicons name="search" size={24} color="#fff" />
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={styles.avatarButton}
-          onPress={handleAvatarPress}
-          accessibilityRole="button"
-          accessibilityLabel="User profile"
-          accessibilityHint="Opens your profile"
-        >
-          <View style={styles.avatar}>
-            <Ionicons name="person" size={15} color="#111111" />
-          </View>
-        </TouchableOpacity>
-      </View>
-    );
-  }, [handleToggleSearch, handleAvatarPress]);
+  const services = useMemo(() => SERVICES, []);
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <AppBar
-        onMenuPress={handleMenuPress}
-        onAvatarPress={handleAvatarPress}
-        renderSearchBar={isSearchActive ? renderSearchBar : undefined}
-        renderRightIcons={!isSearchActive ? renderRightIcons : undefined}
-      />
-
       <ScrollView
-        style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        accessibilityRole="scrollbar"
       >
-        <ServicesSection onViewMorePress={handleViewMorePress} />
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.iconButton}
+            accessibilityRole="button"
+            accessibilityLabel="Open menu"
+          >
+            <Ionicons name="menu" size={24} color={COLORS.primary} />
+          </TouchableOpacity>
 
-        <GridView
-          data={servicesData}
-          columns={2}
-          spacing={12}
-          renderItem={renderServiceCard}
-          onItemPress={handleServicePress}
-          testID="services-grid"
-        />
+          <View style={styles.logo}>
+            <View style={styles.logoMark}>
+              <Ionicons name="heart" size={16} color={COLORS.primary} />
+            </View>
+            <Text style={styles.logoText}>Everbloom</Text>
+          </View>
+
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel="Search"
+            >
+              <Ionicons name="search" size={22} color={COLORS.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.iconButton}
+              accessibilityRole="button"
+              accessibilityLabel="Notifications"
+            >
+              <Ionicons
+                name="notifications-outline"
+                size={22}
+                color={COLORS.primary}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.avatarButton}
+              accessibilityRole="button"
+              accessibilityLabel="Profile"
+            >
+              <View style={styles.avatar}>
+                <Ionicons name="person" size={16} color={COLORS.primary} />
+              </View>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Category filter */}
+        <TouchableOpacity
+          style={styles.categoryPill}
+          accessibilityRole="button"
+          accessibilityLabel="All categories"
+        >
+          <Text style={styles.categoryText}>All Categories</Text>
+          <Ionicons name="chevron-down" size={16} color={COLORS.primary} />
+        </TouchableOpacity>
+
+        {/* Hero banner */}
+        <ImageBackground
+          source={HERO_IMAGE}
+          style={styles.heroCard}
+          imageStyle={styles.heroImage}
+        >
+          <View style={styles.heroOverlay}>
+            <View style={styles.heroBadge}>
+              <Ionicons name="leaf" size={14} color={COLORS.primary} />
+              <Text style={styles.heroBadgeText}>Everbloom</Text>
+            </View>
+            <Text style={styles.heroTitle}>
+              Personalized Care for Your Loved Ones
+            </Text>
+          </View>
+        </ImageBackground>
+
+        {/* Carousel dots */}
+        <View style={styles.dotsRow}>
+          <View style={styles.dot} />
+          <View style={styles.dotMuted} />
+          <View style={styles.dotMuted} />
+        </View>
+
+        {/* Services header */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Services</Text>
+          <TouchableOpacity
+            style={styles.viewMore}
+            accessibilityRole="button"
+            accessibilityLabel="View more services"
+          >
+            <Text style={styles.viewMoreText}>View More</Text>
+            <View style={styles.viewMoreIcon}>
+              <Ionicons name="arrow-forward" size={14} color={COLORS.primary} />
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        {/* Services list */}
+        <View style={styles.cardsList}>
+          {services.map((service) => (
+            <ServiceListCard key={service.id} item={service} />
+          ))}
+        </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <View style={styles.footerLogo}>
+            <Ionicons name="flower" size={20} color={COLORS.primary} />
+          </View>
+          <View style={styles.footerSocial}>
+            <Ionicons name="logo-facebook" size={18} color={COLORS.primary} />
+            <Ionicons name="logo-instagram" size={18} color={COLORS.primary} />
+            <Ionicons name="logo-twitter" size={18} color={COLORS.primary} />
+            <Ionicons name="logo-linkedin" size={18} color={COLORS.primary} />
+          </View>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -172,32 +157,182 @@ export default Home;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
-  },
-  scrollView: {
-    flex: 1,
+    backgroundColor: COLORS.background,
   },
   scrollContent: {
-    paddingBottom: 16,
+    paddingBottom: SPACING.xxl,
   },
-  iconButton: {
-    padding: 4,
-  },
-  rightIcons: {
+  header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    justifyContent: "space-between",
+    paddingHorizontal: SPACING.lg,
+    paddingTop: 10,
+  },
+  iconButton: {
+    padding: 6,
+  },
+  logo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+  },
+  logoMark: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "#f2eaff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  logoText: {
+    fontSize: 16,
+    fontWeight: TYPOGRAPHY.weight.bold,
+    color: COLORS.primaryDark,
+    letterSpacing: 0.3,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
   avatarButton: {
-    marginLeft: 4,
+    marginLeft: 6,
   },
   avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#fff",
-    justifyContent: "center",
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  categoryPill: {
+    alignSelf: "flex-start",
+    marginTop: SPACING.lg,
+    marginLeft: SPACING.lg,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    flexDirection: "row",
     alignItems: "center",
+    gap: SPACING.sm,
+  },
+  categoryText: {
+    fontSize: TYPOGRAPHY.size.md,
+    fontWeight: TYPOGRAPHY.weight.semibold,
+    color: COLORS.text,
+  },
+  heroCard: {
+    marginTop: SPACING.lg,
+    marginHorizontal: SPACING.lg,
+    borderRadius: 24,
+    overflow: "hidden",
+    minHeight: 180,
+    justifyContent: "flex-end",
+  },
+  heroImage: {
+    borderRadius: 24,
+  },
+  heroOverlay: {
+    backgroundColor: "rgba(255, 255, 255, 0.85)",
+    margin: SPACING.lg,
+    padding: 14,
+    borderRadius: 18,
+  },
+  heroBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginBottom: SPACING.sm,
+  },
+  heroBadgeText: {
+    fontSize: TYPOGRAPHY.size.sm,
+    fontWeight: TYPOGRAPHY.weight.bold,
+    color: COLORS.primary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  heroTitle: {
+    fontSize: TYPOGRAPHY.size.xl,
+    fontWeight: TYPOGRAPHY.weight.bold,
+    color: COLORS.primaryDark,
+    lineHeight: 22,
+  },
+  dotsRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 6,
+    marginTop: SPACING.md,
+  },
+  dot: {
+    width: 18,
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: COLORS.primary,
+  },
+  dotMuted: {
+    width: 6,
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: "#d7c7ff",
+  },
+  sectionHeader: {
+    marginTop: 22,
+    paddingHorizontal: SPACING.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  sectionTitle: {
+    fontSize: TYPOGRAPHY.size.xl,
+    fontWeight: TYPOGRAPHY.weight.bold,
+    color: COLORS.primaryDark,
+  },
+  viewMore: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.sm,
+  },
+  viewMoreText: {
+    fontSize: TYPOGRAPHY.size.md,
+    fontWeight: TYPOGRAPHY.weight.semibold,
+    color: COLORS.primary,
+  },
+  viewMoreIcon: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#f2eaff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardsList: {
+    paddingHorizontal: SPACING.lg,
+    marginTop: SPACING.md,
+    gap: SPACING.lg,
+  },
+  footer: {
+    marginTop: SPACING.xxl,
+    alignItems: "center",
+    gap: SPACING.md,
+  },
+  footerLogo: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#f2eaff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  footerSocial: {
+    flexDirection: "row",
+    gap: SPACING.md,
+  },
+  footerText: {
+    fontSize: TYPOGRAPHY.size.xs,
+    color: COLORS.muted,
   },
 });
-
