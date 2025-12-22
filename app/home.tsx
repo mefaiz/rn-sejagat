@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useMemo } from "react";
+import { router } from "expo-router";
+import React, { useMemo, useState } from "react";
 import {
   ImageBackground,
   ScrollView,
@@ -9,13 +10,23 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CategoryBottomSheet } from "../components/CategoryBottomSheet";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ServiceListCard } from "../components/ServiceListCard";
 import { COLORS, SPACING, TYPOGRAPHY } from "../constants";
+import { CATEGORIES, CategoryItem } from "../data/categories";
 import { HERO_IMAGE, SERVICES } from "../data/services";
 
 const HomeContent: React.FC = () => {
   const services = useMemo(() => SERVICES, []);
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const categories = useMemo(() => CATEGORIES, []);
+
+  const handleCategorySelect = (category: CategoryItem) => {
+    setSelectedCategory(category.label);
+    setIsCategoryOpen(false);
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -63,6 +74,7 @@ const HomeContent: React.FC = () => {
               style={styles.avatarButton}
               accessibilityRole="button"
               accessibilityLabel="Profile"
+              onPress={() => router.push("/profile")}
             >
               <View style={styles.avatar}>
                 <Ionicons name="person" size={16} color={COLORS.primary} />
@@ -76,8 +88,9 @@ const HomeContent: React.FC = () => {
           style={styles.categoryPill}
           accessibilityRole="button"
           accessibilityLabel="All categories"
+          onPress={() => setIsCategoryOpen(true)}
         >
-          <Text style={styles.categoryText}>All Categories</Text>
+          <Text style={styles.categoryText}>{selectedCategory}</Text>
           <Ionicons name="chevron-down" size={16} color={COLORS.primary} />
         </TouchableOpacity>
 
@@ -139,6 +152,14 @@ const HomeContent: React.FC = () => {
             <Ionicons name="logo-linkedin" size={18} color={COLORS.primary} />
           </View>
         </View>
+
+        {/* Categories bottom sheet */}
+        <CategoryBottomSheet
+          visible={isCategoryOpen}
+          categories={categories}
+          onSelect={handleCategorySelect}
+          onClose={() => setIsCategoryOpen(false)}
+        />
       </ScrollView>
     </SafeAreaView>
   );
