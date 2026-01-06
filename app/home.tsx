@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useRef, useState } from "react";
 import {
   ImageBackground,
   ScrollView,
@@ -16,16 +16,41 @@ import { ServiceListCard } from "../components/ServiceListCard";
 import { COLORS, SPACING, TYPOGRAPHY } from "../constants";
 import { CATEGORIES, CategoryItem } from "../data/categories";
 import { HERO_IMAGE, SERVICES } from "../data/services";
+import { fetchCategories } from "../src/services/categoryService";
 
 const HomeContent: React.FC = () => {
   const services = useMemo(() => SERVICES, []);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const categories = useMemo(() => CATEGORIES, []);
+  const [categories, setCategories] = useState<CategoryItem[]>(CATEGORIES);
+  const [isCategoryLoading, setIsCategoryLoading] = useState(false);
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const hasLoadedCategories = useRef(false);
+
+  const loadCategories = useCallback(async () => {
+    setIsCategoryLoading(true);
+    setCategoryError(null);
+    try {
+      const data = await fetchCategories();
+      setCategories(data);
+      hasLoadedCategories.current = true;
+    } catch {
+      setCategoryError("Unable to load categories. Please try again.");
+    } finally {
+      setIsCategoryLoading(false);
+    }
+  }, []);
 
   const handleCategorySelect = (category: CategoryItem) => {
-    setSelectedCategory(category.label);
+    setSelectedCategory(category.title);
     setIsCategoryOpen(false);
+  };
+
+  const handleCategoryOpen = () => {
+    setIsCategoryOpen(true);
+    if (!hasLoadedCategories.current && !isCategoryLoading) {
+      loadCategories();
+    }
   };
 
   return (
@@ -88,7 +113,7 @@ const HomeContent: React.FC = () => {
           style={styles.categoryPill}
           accessibilityRole="button"
           accessibilityLabel="All categories"
-          onPress={() => setIsCategoryOpen(true)}
+          onPress={handleCategoryOpen}
         >
           <Text style={styles.categoryText}>{selectedCategory}</Text>
           <Ionicons name="chevron-down" size={16} color={COLORS.primary} />
@@ -159,6 +184,9 @@ const HomeContent: React.FC = () => {
           categories={categories}
           onSelect={handleCategorySelect}
           onClose={() => setIsCategoryOpen(false)}
+          isLoading={isCategoryLoading}
+          errorMessage={categoryError}
+          onRetry={loadCategories}
         />
       </ScrollView>
     </SafeAreaView>

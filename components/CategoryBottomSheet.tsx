@@ -1,6 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { COLORS, SPACING, TYPOGRAPHY } from "../constants";
 import { CategoryItem } from "../data/categories";
 
@@ -9,6 +18,9 @@ interface CategoryBottomSheetProps {
   categories: CategoryItem[];
   onSelect: (category: CategoryItem) => void;
   onClose: () => void;
+  isLoading: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
 }
 
 export const CategoryBottomSheet: React.FC<CategoryBottomSheetProps> = ({
@@ -16,7 +28,31 @@ export const CategoryBottomSheet: React.FC<CategoryBottomSheetProps> = ({
   categories,
   onSelect,
   onClose,
+  isLoading,
+  errorMessage,
+  onRetry,
 }) => {
+  const renderItem = useCallback(
+    ({ item }: { item: CategoryItem }) => (
+      <TouchableOpacity
+        style={styles.item}
+        onPress={() => onSelect(item)}
+        accessibilityRole="button"
+        accessibilityLabel={item.title}
+      >
+        <View style={styles.icon}>
+          <Ionicons
+            name={item.icon as keyof typeof Ionicons.glyphMap}
+            size={20}
+            color={COLORS.primary}
+          />
+        </View>
+        <Text style={styles.itemText}>{item.title}</Text>
+      </TouchableOpacity>
+    ),
+    [onSelect],
+  );
+
   return (
     <Modal
       animationType="slide"
@@ -27,26 +63,34 @@ export const CategoryBottomSheet: React.FC<CategoryBottomSheetProps> = ({
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card}>
           <Text style={styles.title}>Categories Menu</Text>
-          <View style={styles.list}>
-            {categories.map((category) => (
+          {isLoading ? (
+            <View style={styles.stateContainer}>
+              <ActivityIndicator size="small" color={COLORS.primary} />
+              <Text style={styles.stateText}>Loading categories...</Text>
+            </View>
+          ) : errorMessage ? (
+            <View style={styles.stateContainer}>
+              <Text style={styles.stateText}>{errorMessage}</Text>
               <TouchableOpacity
-                key={category.id}
-                style={styles.item}
-                onPress={() => onSelect(category)}
+                style={styles.retryButton}
+                onPress={onRetry}
                 accessibilityRole="button"
-                accessibilityLabel={category.label}
+                accessibilityLabel="Retry loading categories"
               >
-                <View style={styles.icon}>
-                  <Ionicons
-                    name={category.icon as keyof typeof Ionicons.glyphMap}
-                    size={20}
-                    color={COLORS.primary}
-                  />
-                </View>
-                <Text style={styles.itemText}>{category.label}</Text>
+                <Text style={styles.retryText}>Retry</Text>
               </TouchableOpacity>
-            ))}
-          </View>
+            </View>
+          ) : (
+            <FlatList
+              data={categories}
+              keyExtractor={(item) => item.id}
+              renderItem={renderItem}
+              contentContainerStyle={styles.list}
+              ListEmptyComponent={
+                <Text style={styles.stateText}>No categories available.</Text>
+              }
+            />
+          )}
         </Pressable>
       </Pressable>
     </Modal>
@@ -93,5 +137,28 @@ const styles = StyleSheet.create({
     fontSize: TYPOGRAPHY.size.lg,
     fontWeight: TYPOGRAPHY.weight.bold,
     color: COLORS.primaryDark,
+  },
+  stateContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SPACING.md,
+    gap: SPACING.sm,
+  },
+  stateText: {
+    fontSize: TYPOGRAPHY.size.md,
+    color: COLORS.muted,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  retryText: {
+    fontSize: TYPOGRAPHY.size.sm,
+    fontWeight: TYPOGRAPHY.weight.semibold,
+    color: COLORS.primary,
   },
 });
