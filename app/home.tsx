@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   ImageBackground,
   ScrollView,
   StyleSheet,
@@ -15,17 +16,41 @@ import { ErrorBoundary } from "../components/ErrorBoundary";
 import { ServiceListCard } from "../components/ServiceListCard";
 import { COLORS, SPACING, TYPOGRAPHY } from "../constants";
 import { CATEGORIES, CategoryItem } from "../data/categories";
-import { HERO_IMAGE, SERVICES } from "../data/services";
+import { HERO_IMAGE, SERVICES, ServiceItem } from "../data/services";
 import { fetchCategories } from "../src/services/categoryService";
+import { fetchServices } from "../src/services/serviceService";
 
 const HomeContent: React.FC = () => {
-  const services = useMemo(() => SERVICES, []);
+  const [services, setServices] = useState<ServiceItem[]>(SERVICES);
+  const [isServicesLoading, setIsServicesLoading] = useState(false);
+  const [servicesError, setServicesError] = useState<string | null>(null);
+  const hasLoadedServices = useRef(false);
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [categories, setCategories] = useState<CategoryItem[]>(CATEGORIES);
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
   const [categoryError, setCategoryError] = useState<string | null>(null);
   const hasLoadedCategories = useRef(false);
+
+  const loadServices = useCallback(async () => {
+    setIsServicesLoading(true);
+    setServicesError(null);
+    try {
+      const data = await fetchServices();
+      setServices(data);
+      hasLoadedServices.current = true;
+    } catch {
+      setServicesError("Unable to load services. Please try again.");
+    } finally {
+      setIsServicesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasLoadedServices.current && !isServicesLoading) {
+      loadServices();
+    }
+  }, [isServicesLoading, loadServices]);
 
   const loadCategories = useCallback(async () => {
     setIsCategoryLoading(true);
@@ -160,9 +185,30 @@ const HomeContent: React.FC = () => {
 
         {/* Services list */}
         <View style={styles.cardsList}>
-          {services.map((service) => (
-            <ServiceListCard key={service.id} item={service} />
-          ))}
+          {isServicesLoading ? (
+            <View style={styles.stateContainer}>
+              <ActivityIndicator size="small" color={COLORS.primary} />
+              <Text style={styles.stateText}>Loading services...</Text>
+            </View>
+          ) : servicesError ? (
+            <View style={styles.stateContainer}>
+              <Text style={styles.stateText}>{servicesError}</Text>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={loadServices}
+                accessibilityRole="button"
+                accessibilityLabel="Retry loading services"
+              >
+                <Text style={styles.retryText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : services.length === 0 ? (
+            <Text style={styles.stateText}>No services available.</Text>
+          ) : (
+            services.map((service) => (
+              <ServiceListCard key={service.id} item={service} />
+            ))
+          )}
         </View>
 
         {/* Footer */}
@@ -362,6 +408,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     marginTop: SPACING.md,
     gap: SPACING.lg,
+  },
+  stateContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: SPACING.md,
+    gap: SPACING.sm,
+  },
+  stateText: {
+    fontSize: TYPOGRAPHY.size.md,
+    color: COLORS.muted,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.sm,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.primary,
+  },
+  retryText: {
+    fontSize: TYPOGRAPHY.size.sm,
+    fontWeight: TYPOGRAPHY.weight.semibold,
+    color: COLORS.primary,
   },
   footer: {
     marginTop: SPACING.xxl,
